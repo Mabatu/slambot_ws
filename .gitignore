@@ -1,0 +1,15 @@
+
+# ROS 2 Workspace artifacts
+dev_ws/build/
+dev_ws/install/
+dev_ws/log/
+
+# STM32CubeIDE / GCC build artifacts
+firmware/Debug/
+firmware/Release/
+firmware/.settings/
+*.elf
+*.bin
+*.hex
+*.map
+*.list
