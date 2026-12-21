@@ -36,6 +36,12 @@
             </geometry>
             <material name="white"/>
         </visual>
+        <collision>
+            <origin xyz="0.0 0.0 0.045" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.25 0.16 0.045"/>
+            </geometry>
+        </collision>
     </link>
 
 
@@ -55,6 +61,11 @@
             </geometry>
             <material name="blue"/>
         </visual>
+        <collision>
+            <geometry>
+                <cylinder length="0.04" radius="0.04" />
+            </geometry>
+        </collision>
     </link>
 
            <!-- BACK LEFT WHEEL -->
@@ -73,6 +84,11 @@
             </geometry>
             <material name="blue"/>
         </visual>
+        <collision>
+            <geometry>
+                <cylinder length="0.04" radius="0.04" />
+            </geometry>
+        </collision>
     </link>
 
     <!-- FRONT RIGHT WHEEL -->
@@ -91,6 +107,11 @@
             </geometry>
             <material name="blue"/>
         </visual>
+        <collision>
+            <geometry>
+                <cylinder length="0.04" radius="0.04" />
+            </geometry>
+        </collision>
     </link>
 
     <!-- BACK RIGHT WHEEL -->
@@ -109,5 +130,10 @@
             </geometry>
             <material name="blue"/>
         </visual>
+        <collision>
+            <geometry>
+                <cylinder length="0.04" radius="0.04" />
+            </geometry>
+        </collision>
     </link>
 </robot>
