@@ -153,4 +153,29 @@
             <origin xyz="0 0 0" rpy="0 0 0"/>
         </xacro:inertial_cylinder>
     </link>
+
+        <!-- LIDAR -->
+
+    <joint name="laser_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="laser_link"/>
+        <origin xyz="0 0 0.0825" rpy="0 0 0"/>
+    </joint>
+
+    <link name="laser_link">
+        <visual>
+            <geometry>
+                <cylinder length="0.03" radius="0.022"/>
+            </geometry>
+            <material name="black"/>
+        </visual>
+        <collision>
+            <geometry>
+                <cylinder length="0.03" radius="0.022"/>
+            </geometry>
+        </collision>
+        <xacro:inertial_cylinder mass="0.05" length="0.03" radius="0.022">
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+        </xacro:inertial_cylinder>
+    </link>
 </robot>
