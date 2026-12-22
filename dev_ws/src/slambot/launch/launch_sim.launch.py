@@ -27,22 +27,23 @@ def generate_launch_description():
         executable='robot_state_publisher',
         output='screen',
         parameters=[{'robot_description': robot_description_raw,
-        'use_sim_time': True}] # add other parameters here if required
+        'use_sim_time': True}]  
     )
-
 
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([os.path.join(
-            get_package_share_directory('ros_gz_sim'), 'launch'), '/gz_sim.launch.py']),
-        )
+            get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')]),
+        launch_arguments={'gz_args': '-r empty.sdf'}.items()
+    )
 
-
-    spawn_entity = Node(package='ros_gz_sim', executable='spawn_entity.py',
-                    arguments=['-topic', 'robot_description',
-                                '-entity', 'slambot'],
-                    output='screen')
-
+    spawn_entity = Node(package='ros_gz_sim', executable='create',
+        arguments=[
+            '-topic', 'robot_description',
+            '-name', 'slambot',
+            '-z', '0.1'],
+        output='screen'
+    )
 
 
 
