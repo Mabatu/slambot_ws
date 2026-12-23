@@ -64,5 +64,3 @@ def generate_launch_description():
         spawn_entity,
         ros_gz_bridge
     ])
-
-
