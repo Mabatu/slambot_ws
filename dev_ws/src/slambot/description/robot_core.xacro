@@ -61,6 +61,7 @@
         <child link="front_left_wheel"/>
         <origin xyz="0.08 0.09 0.0215" rpy="-${pi/2} 0 0"/>
         <axis xyz="0 0 1"/>
+        <limit effort="0.61" velocity="7.33"/>
     </joint>
 
     <link name="front_left_wheel">
@@ -91,6 +92,7 @@
         <child link="back_left_wheel"/>
         <origin xyz="-0.08 0.09 0.0215" rpy="-${pi/2} 0 0"/>
         <axis xyz="0 0 1"/>
+        <limit effort="0.61" velocity="7.33"/>
     </joint>
 
     <link name="back_left_wheel">
@@ -121,6 +123,7 @@
         <child link="front_right_wheel"/>
         <origin xyz="0.08 -0.09 0.0215" rpy="${pi/2} 0 0"/>
         <axis xyz="0 0 -1"/>
+        <limit effort="0.61" velocity="7.33"/>
     </joint>
 
     <link name="front_right_wheel">
@@ -151,6 +154,7 @@
         <child link="back_right_wheel"/>
         <origin xyz="-0.08 -0.09 0.0215" rpy="${pi/2} 0 0"/>
         <axis xyz="0 0 -1"/>
+        <limit effort="0.61" velocity="7.33"/>
     </joint>
 
     <link name="back_right_wheel">
