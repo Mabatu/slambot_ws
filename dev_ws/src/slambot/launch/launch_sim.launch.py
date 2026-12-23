@@ -46,7 +46,7 @@ def generate_launch_description():
     )
 
     # Launch the ROS-Gazebo bridge for normal topics
-    bridge_params = os.path.join(get_package_share_directory(package_name),'config','gz_bridge.yaml')
+    bridge_params = os.path.join(get_package_share_directory('slambot'),'config','gz_bridge.yaml')
     ros_gz_bridge = Node(
         package="ros_gz_bridge",
         executable="parameter_bridge",
@@ -61,7 +61,8 @@ def generate_launch_description():
     return LaunchDescription([
         gazebo,
         node_robot_state_publisher,
-        spawn_entity
+        spawn_entity,
+        ros_gz_bridge
     ])
 
 
