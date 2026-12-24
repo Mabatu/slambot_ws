@@ -37,7 +37,11 @@
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
+uint8_t number[5] =   { 0b00000000,
+						0b10101010,
+                        0b01010101,
+                        0b10100101,
+                        0b01011010};
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -143,6 +147,12 @@ int main(void)
 	  MPU_Gyro_Read(&gyroLive);
 
 	  HAL_Delay(50);
+
+	  HC595write(1);
+	  HAL_Delay(2000);
+
+	  HC595write(2);
+	  HAL_Delay(2000);
 
     /* USER CODE END WHILE */
 
