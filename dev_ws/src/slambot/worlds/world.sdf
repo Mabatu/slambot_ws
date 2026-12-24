@@ -9,6 +9,7 @@
     <plugin name='gz::sim::systems::UserCommands' filename='gz-sim-user-commands-system'/>
     <plugin name='gz::sim::systems::SceneBroadcaster' filename='gz-sim-scene-broadcaster-system'/>
     <plugin name='gz::sim::systems::Contact' filename='gz-sim-contact-system'/>
+    <plugin name='gz::sim::systems::Sensors' filename='gz-sim-sensors-system'/>
     <gravity>0 0 -9.8000000000000007</gravity>
     <magnetic_field>5.5644999999999998e-06 2.2875799999999999e-05 -4.2388400000000002e-05</magnetic_field>
     <atmosphere type='adiabatic'/>
@@ -215,7 +216,7 @@
         <pose>0 0 0 0 0 0</pose>
         <enable_wind>false</enable_wind>
       </link>
-      <pose>6.0468191436864966 -2.5925425680294669 0 0 0 0</pose>
+      <pose>6.0468191436864966 -2.5925425680294669 -2.0476840414257458e-11 1.0986766992176125e-11 -2.0810052171917113e-11 6.6138571687262149e-20</pose>
       <static>false</static>
       <self_collide>false</self_collide>
     </model>
@@ -250,7 +251,7 @@
         <pose>0 0 0 0 0 0</pose>
         <enable_wind>false</enable_wind>
       </link>
-      <pose>-0.78186592970532587 -4.7047733781977144 0 0 0 0</pose>
+      <pose>-0.78100788038616986 -4.7177418297492189 -2.9330006797265124e-09 1.1088535304989715e-10 -4.2918324314333654e-09 0.004328483400872005</pose>
       <static>false</static>
       <self_collide>false</self_collide>
     </model>
@@ -287,7 +288,7 @@
         </inertial>
         <enable_wind>false</enable_wind>
       </link>
-      <pose>-2.0315393155936463 -0.36670292348884409 0 0 0 0</pose>
+      <pose>-2.0315393155936463 -0.36670292348884409 -1.3379350696784975e-11 1.7347234759768071e-21 -1.8973538018496329e-21 -1.6456920911512027e-42</pose>
       <static>false</static>
       <self_collide>false</self_collide>
     </model>
@@ -324,7 +325,7 @@
         </inertial>
         <enable_wind>false</enable_wind>
       </link>
-      <pose>1.3585585104851656 -2.6297959173770127 0 0 0 0</pose>
+      <pose>1.3585585104851656 -2.6297959173770127 -1.3379350696784975e-11 2.0599841277224584e-21 -1.8973538018496329e-21 -1.954259358242053e-42</pose>
       <static>false</static>
       <self_collide>false</self_collide>
     </model>
@@ -361,7 +362,7 @@
         </inertial>
         <enable_wind>false</enable_wind>
       </link>
-      <pose>-0.6890310476470658 -0.43462665440987858 0 0 0 0</pose>
+      <pose>-0.6890310476470658 -0.43462665440987858 -1.3379350698519699e-11 9.2157184661267884e-22 -2.4394548880923853e-22 -1.1240664729738127e-43</pose>
       <static>false</static>
       <self_collide>false</self_collide>
     </model>
@@ -465,121 +466,6 @@
             <contact/>
           </surface>
         </collision>
-      </link>
-      <pose>0.98861537778586683 -3.8148353238345227 0 0 0 0</pose>
-      <self_collide>false</self_collide>
-    </model>
-    <model name='DiningChair'>
-      <static>true</static>
-      <link name='base_link'>
-        <visual name='visual'>
-          <geometry>
-            <mesh>
-              <uri>file:///home/mabatu/.gz/fuel/fuel.gazebosim.org/openrobotics/models/dining chair/1/meshes/diningchair.dae</uri>
-            </mesh>
-          </geometry>
-          <material>
-            <diffuse>1 1 1 1</diffuse>
-            <specular>1 1 1 1</specular>
-            <pbr>
-              <metal>
-                <albedo_map>materials/textures/DiningChair_Albedo.jpg</albedo_map>
-                <normal_map>materials/textures/DiningChair_Normal.jpg</normal_map>
-                <roughness_map>materials/textures/DiningChair_Roughness.jpg</roughness_map>
-              </metal>
-            </pbr>
-          </material>
-        </visual>
-        <collision name='Box001'>
-          <pose>-0.146568 0.20283699999999999 0.217947 -0.0345933 0 0</pose>
-          <geometry>
-            <box>
-              <size>0.040000000000000001 0.040000000000000001 0.43615399999999999</size>
-            </box>
-          </geometry>
-          <surface>
-            <friction>
-              <ode/>
-            </friction>
-            <bounce/>
-            <contact/>
-          </surface>
-        </collision>
-        <collision name='Box002'>
-          <pose>-0.178948 -0.198708 0.217889 0.04152079999999999 0 0</pose>
-          <geometry>
-            <box>
-              <size>0.040000000000000001 0.040000000000000001 0.43615399999999999</size>
-            </box>
-          </geometry>
-          <surface>
-            <friction>
-              <ode/>
-            </friction>
-            <bounce/>
-            <contact/>
-          </surface>
-        </collision>
-        <collision name='Box003'>
-          <pose>0 -0.00056377100000000002 0.37258799999999997 0 0 0</pose>
-          <geometry>
-            <box>
-              <size>0.39960000000000001 0.44679999999999997 0.14829200000000001</size>
-            </box>
-          </geometry>
-          <surface>
-            <friction>
-              <ode/>
-            </friction>
-            <bounce/>
-            <contact/>
-          </surface>
-        </collision>
-        <collision name='Box004'>
-          <pose>0 0.246451 0.70002900000000001 -0.15698799999999999 0 0</pose>
-          <geometry>
-            <box>
-              <size>0.35964000000000002 0.027299500000000001 0.52542999999999995</size>
-            </box>
-          </geometry>
-          <surface>
-            <friction>
-              <ode/>
-            </friction>
-            <bounce/>
-            <contact/>
-          </surface>
-        </collision>
-        <collision name='Box005'>
-          <pose>0.17895 -0.198708 0.217889 0.04152079999999999 0 0</pose>
-          <geometry>
-            <box>
-              <size>0.040000000000000001 0.040000000000000001 0.43615399999999999</size>
-            </box>
-          </geometry>
-          <surface>
-            <friction>
-              <ode/>
-            </friction>
-            <bounce/>
-            <contact/>
-          </surface>
-        </collision>
-        <collision name='Box006'>
-          <pose>0.14657000000000001 0.20283699999999999 0.217947 -0.0345933 0 0</pose>
-          <geometry>
-            <box>
-              <size>0.040000000000000001 0.040000000000000001 0.43615399999999999</size>
-            </box>
-          </geometry>
-          <surface>
-            <friction>
-              <ode/>
-            </friction>
-            <bounce/>
-            <contact/>
-          </surface>
-        </collision>
         <pose>0 0 0 0 0 0</pose>
         <inertial>
           <pose>0 0 0 0 0 0</pose>
@@ -595,7 +481,7 @@
         </inertial>
         <enable_wind>false</enable_wind>
       </link>
-      <pose>-1.68222545431163 1.2190456859755865 0 0 0 0</pose>
+      <pose>0.98861537778586683 -3.8148353238345227 0 0 0 0</pose>
       <self_collide>false</self_collide>
     </model>
     <light name='sun' type='directional'>
