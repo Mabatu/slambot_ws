@@ -30,11 +30,12 @@ def generate_launch_description():
         'use_sim_time': True}]  
     )
 
-
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([os.path.join(
             get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')]),
-        launch_arguments={'gz_args': '-r empty.sdf'}.items()
+        launch_arguments={
+            'gz_args': '-r /home/mabatu/slambot_ws/dev_ws/src/slambot/worlds/world.sdf'
+        }.items()
     )
 
     spawn_entity = Node(package='ros_gz_sim', executable='create',
@@ -57,10 +58,30 @@ def generate_launch_description():
         ]
     )
 
+    diff_drive_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[
+            "diff_cont",
+            '--controller-ros-args',
+            '-r /diff_cont/cmd_vel:=/cmd_vel'
+        ],
+    )
+
+    joint_broad_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["joint_broad"],
+    )
+
+
+
     # Run the node
     return LaunchDescription([
         gazebo,
         node_robot_state_publisher,
         spawn_entity,
-        ros_gz_bridge
+        ros_gz_bridge,
+        diff_drive_spawner,
+        joint_broad_spawner,
     ])
