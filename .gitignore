@@ -4,6 +4,21 @@ dev_ws/build/
 dev_ws/install/
 dev_ws/log/
 
+# In case colcon is run from the wrong folder
+dev_ws/src/**/build/
+dev_ws/src/**/install/
+dev_ws/src/**/log/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Backup and editor files
+*.bak
+*.swp
+*~
+.vscode/
+
 # STM32CubeIDE / GCC build artifacts
 firmware/Debug/
 firmware/Release/
