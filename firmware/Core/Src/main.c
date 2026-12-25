@@ -37,11 +37,6 @@
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-uint8_t number[5] =   { 0b00000000,
-						0b10101010,
-                        0b01010101,
-                        0b10100101,
-                        0b01011010};
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -79,24 +74,6 @@ static void MX_I2C1_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void HC595write(uint8_t val)
-{
-    for(int i=0; i<8; i++)
-    {
-        if(number[val] & (1<<i))
-        {
-            HAL_GPIO_WritePin(SERIAL_OUT_GPIO_Port, SERIAL_OUT_Pin, GPIO_PIN_SET);
-        }
-        else
-        {
-            HAL_GPIO_WritePin(SERIAL_OUT_GPIO_Port, SERIAL_OUT_Pin, GPIO_PIN_RESET);
-        }
-        HAL_GPIO_WritePin(SRCLK_GPIO_Port, SRCLK_Pin, GPIO_PIN_SET);
-        HAL_GPIO_WritePin(SRCLK_GPIO_Port, SRCLK_Pin, GPIO_PIN_RESET);
-    }
-    HAL_GPIO_WritePin(RCLK_GPIO_Port, RCLK_Pin, GPIO_PIN_SET);
-    HAL_GPIO_WritePin(RCLK_GPIO_Port, RCLK_Pin, GPIO_PIN_RESET);
-}
 /* USER CODE END 0 */
 
 /**
