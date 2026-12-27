@@ -146,39 +146,47 @@ int main(void)
 	  for(int i = 0; i < 9; i++){
 		  setMotors(speed, 0, 0, 0);
 		  speed += 0.1;
+		  HAL_Delay(100);
 	  }
 	  for(int i = 18; i >= 0; i--){
 		  setMotors(speed, 0, 0, 0);
-		  speed += 0.1;
+		  speed -= 0.1;
+		  HAL_Delay(100);
 	  }
 
 	  speed = 0.0;
 	  for(int i = 0; i < 9; i++){
 		  setMotors(0, speed, 0, 0);
 		  speed += 0.1;
+		  HAL_Delay(100);
 	  }
 	  for(int i = 18; i >= 0; i--){
 		  setMotors(0, speed, 0, 0);
-		  speed += 0.1;
+		  speed -= 0.1;
+		  HAL_Delay(100);
 	  }
 
 	  speed = 0.0;
 	  for(int i = 0; i < 9; i++){
 		  setMotors(0, 0, speed, 0);
 		  speed += 0.1;
+		  HAL_Delay(100);
 	  }
 	  for(int i = 18; i >= 0; i--){
 		  setMotors(0, 0, speed, 0);
-		  speed += 0.1;
+		  speed -= 0.1;
+		  HAL_Delay(100);
 	  }
 	  speed = 0.0;
 	  for(int i = 0; i < 9; i++){
 		  setMotors(0, 0, 0, speed);
 		  speed += 0.1;
+		  HAL_Delay(100);
 	  }
 	  for(int i = 18; i >= 0; i--){
 		  setMotors(0, 0, 0, speed);
-		  speed += 0.1;
+		  speed -= 0.1;
+		  HAL_Delay(100);
 	  }
 
     /* USER CODE END WHILE */
