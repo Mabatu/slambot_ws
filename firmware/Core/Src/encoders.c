@@ -20,7 +20,7 @@ int16_t getLeftForwardCounts(){
 
 }*/
 void resetEncoders(){
-	TIM2->CNT = (int16_t) 0;
+	TIM1->CNT = (int16_t) 0;
 	TIM2->CNT = (int16_t) 0;
 	TIM3->CNT = (int16_t) 0;
 	TIM4->CNT = (int16_t) 0;

@@ -52,6 +52,7 @@ TIM_HandleTypeDef htim5;
 int16_t rightForwardCounts = 0;
 int16_t rightBackCounts = 0;
 int16_t leftBackCounts = 0;
+int16_t leftForwardCounts = 0;
 //int16_t lefttForwardCounts = 0;
 
 MPU_ACCEL_t accelLive;
@@ -112,6 +113,8 @@ int main(void)
   MX_TIM5_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
+  //encoder timers
+  HAL_TIM_Encoder_Start(&htim1, TIM_CHANNEL_ALL);
   HAL_TIM_Encoder_Start(&htim2, TIM_CHANNEL_ALL);
   HAL_TIM_Encoder_Start(&htim3, TIM_CHANNEL_ALL);
   HAL_TIM_Encoder_Start(&htim4, TIM_CHANNEL_ALL);
@@ -125,17 +128,13 @@ int main(void)
 	  rightForwardCounts = getRightForwardCounts();
 	  rightBackCounts = getRightBackCounts();
 	  leftBackCounts = getLeftBackCounts();
+	  leftForwardCounts = getLeftForwardCounts();
 
 	  MPU_Accel_Read(&accelLive);
 	  MPU_Gyro_Read(&gyroLive);
 
 	  HAL_Delay(50);
 
-	  HC595write(1);
-	  HAL_Delay(2000);
-
-	  HC595write(2);
-	  HAL_Delay(2000);
 
     /* USER CODE END WHILE */
 
