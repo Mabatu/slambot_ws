@@ -23,6 +23,7 @@
 /* USER CODE BEGIN Includes */
 #include "encoders.h"
 #include "mpu6050.h"
+#include "motors.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -125,16 +126,55 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  rightForwardCounts = getRightForwardCounts();
-	  rightBackCounts = getRightBackCounts();
-	  leftBackCounts = getLeftBackCounts();
-	  leftForwardCounts = getLeftForwardCounts();
+//	  rightForwardCounts = getRightForwardCounts();
+//	  rightBackCounts = getRightBackCounts();
+//	  leftBackCounts = getLeftBackCounts();
+//	  leftForwardCounts = getLeftForwardCounts();
+//
+//	  MPU_Accel_Read(&accelLive);
+//	  MPU_Gyro_Read(&gyroLive);
+//
+//	  HAL_Delay(50);
 
-	  MPU_Accel_Read(&accelLive);
-	  MPU_Gyro_Read(&gyroLive);
+	  float speed = 0.0;
 
-	  HAL_Delay(50);
+	  for(int i = 0; i < 9; i++){
+		  setMotors(speed, 0, 0, 0);
+		  speed += 0.1;
+	  }
+	  for(int i = 18; i >= 0; i--){
+		  setMotors(speed, 0, 0, 0);
+		  speed += 0.1;
+	  }
 
+	  speed = 0.0;
+	  for(int i = 0; i < 9; i++){
+		  setMotors(0, speed, 0, 0);
+		  speed += 0.1;
+	  }
+	  for(int i = 18; i >= 0; i--){
+		  setMotors(0, speed, 0, 0);
+		  speed += 0.1;
+	  }
+
+	  speed = 0.0;
+	  for(int i = 0; i < 9; i++){
+		  setMotors(0, 0, speed, 0);
+		  speed += 0.1;
+	  }
+	  for(int i = 18; i >= 0; i--){
+		  setMotors(0, 0, speed, 0);
+		  speed += 0.1;
+	  }
+	  speed = 0.0;
+	  for(int i = 0; i < 9; i++){
+		  setMotors(0, 0, 0, speed);
+		  speed += 0.1;
+	  }
+	  for(int i = 18; i >= 0; i--){
+		  setMotors(0, 0, 0, speed);
+		  speed += 0.1;
+	  }
 
     /* USER CODE END WHILE */
 
