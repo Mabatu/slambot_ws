@@ -142,6 +142,9 @@ int main(void)
 //	  HAL_Delay(50);
 
 	  float speed = 0.0;
+//
+//	  setMotors(0.6f, 0, 0, 0);
+//	  while (1) {}
 
 	  for(int i = 0; i < 9; i++){
 		  setMotors(speed, 0, 0, 0);

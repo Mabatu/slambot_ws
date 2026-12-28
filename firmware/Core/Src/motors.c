@@ -42,7 +42,11 @@ static void HC595write(uint8_t val) {
 
 void setMotors(float frontRightPWM, float backRightPWM, float backLeftPWM, float frontLeftPWM){
 
-	uint8_t directionByte = ((direction(frontRightPWM)) << 6) | ((direction(backRightPWM)) << 4) | ((direction(backLeftPWM)) << 2) | (direction(frontLeftPWM));
+	uint8_t directionByte = (
+			(direction(-frontRightPWM)) << 0)
+					| ((direction(backRightPWM)) << 2)
+					| ((direction(backLeftPWM)) << 4)
+					| ((direction(-frontLeftPWM)) << 6);
 
 	HC595write(directionByte);
 
