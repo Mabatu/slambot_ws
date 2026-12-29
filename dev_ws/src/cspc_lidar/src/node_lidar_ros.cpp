@@ -117,7 +117,7 @@ int main(int argc, char **argv)
 	node->declare_parameter("baudrate", 230400);
   	node->get_parameter("baudrate", node_lidar.lidar_general_info.m_SerialBaudrate);
 
-	node->declare_parameter("frame_id", std::string("laser_link"));
+	node->declare_parameter("frame_id", std::string("laser_frame"));
   	node->get_parameter("frame_id", node_lidar.lidar_general_info.frame_id);
 	
 	node->declare_parameter("version", 4);

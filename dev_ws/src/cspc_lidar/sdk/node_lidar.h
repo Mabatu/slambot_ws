@@ -29,7 +29,7 @@ typedef struct{
   bool m_intensities = false;
   uint64_t m_PointTime = 1e9/3800; 
   uint32_t trans_delay = 0;
-  string frame_id = "laser_link";
+  string frame_id = "laser_frame";
   uint16_t frequency_max = 103;
   uint16_t frequency_min = 97;
 }lidar_general_info_t;
