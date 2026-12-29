@@ -131,20 +131,44 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-//	  rightForwardCounts = getRightForwardCounts();
-//	  rightBackCounts = getRightBackCounts();
-//	  leftBackCounts = getLeftBackCounts();
-//	  leftForwardCounts = getLeftForwardCounts();
-//
-//	  MPU_Accel_Read(&accelLive);
-//	  MPU_Gyro_Read(&gyroLive);
-//
-//	  HAL_Delay(50);
+	  TIM1->CNT = 0;
+	  TIM2->CNT = 0;
+	  TIM3->CNT = 0;
+	  TIM4->CNT = 0;
+
+	  setMotors(0.4f, 0.4f, 0.4f, 0.4f);
+	  uint32_t start = HAL_GetTick();
+
+	  while (HAL_GetTick() - start < 2000) {
+	  	rightForwardCounts = getRightForwardCounts();
+	  	rightBackCounts = getRightBackCounts();
+	  	leftBackCounts = getLeftBackCounts();
+	  	leftForwardCounts = getLeftForwardCounts();
+	  }
+	  HAL_Delay(500);
+	  setMotors(-0.4f, -0.4f, -0.4f, -0.4f);
+	  start = HAL_GetTick();
+
+	  while (HAL_GetTick() - start < 2000) {
+		rightForwardCounts = getRightForwardCounts();
+		rightBackCounts = getRightBackCounts();
+		leftBackCounts = getLeftBackCounts();
+		leftForwardCounts = getLeftForwardCounts();
+	  }
+	  HAL_Delay(500);
+
+	  resetMotors();
+/*	  resetEncoders();
+	  rightForwardCounts = getRightForwardCounts();
+	  rightBackCounts = getRightBackCounts();
+	  leftBackCounts = getLeftBackCounts();
+	  leftForwardCounts = getLeftForwardCounts();
+
+	  MPU_Accel_Read(&accelLive);
+	  MPU_Gyro_Read(&gyroLive);
+
 
 	  float speed = 0.0;
-//
-//	  setMotors(0.6f, 0, 0, 0);
-//	  while (1) {}
 
 	  for(int i = 0; i < 9; i++){
 		  setMotors(speed, 0, 0, 0);
@@ -190,7 +214,7 @@ int main(void)
 		  setMotors(0, 0, 0, speed);
 		  speed -= 0.1;
 		  HAL_Delay(100);
-	  }
+	  }*/
 
     /* USER CODE END WHILE */
 
