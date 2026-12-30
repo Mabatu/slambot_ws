@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "include/slambot_serial/slambot_system.hpp"
+#include "slambot_serial/slambot_system.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -27,9 +27,9 @@
 #include "rclcpp/rclcpp.hpp"
 
 
-namespace ros2_control_demo_example_2
+namespace slambot_serial
 {
-hardware_interface::CallbackReturn DiffBotSystemHardware::on_init(
+hardware_interface::CallbackReturn SlambotSystem::on_init(
   const hardware_interface::HardwareComponentInterfaceParams & params)
 {
   if (
@@ -39,20 +39,23 @@ hardware_interface::CallbackReturn DiffBotSystemHardware::on_init(
     return hardware_interface::CallbackReturn::ERROR;
   }
 
-cfg_.front_right_wheel_name = info_.hardware_parameters["front_right_wheel_name"];
-cfg_.back_right_wheel_name = info_.hardware_parameters["back_right_wheel_name"];
-cfg_.back_left_wheel_name = info_.hardware_parameters["back_left_wheel_name"];
-cfg_.front_left_wheel_name = info_.hardware_parameters["front_left_wheel_nam"];
-cfg_.loop_rate =  hardware_interface::stof(info_.hardware_parameters["loop_rate "]);
-cfg_.devices = info_.hardware_parameters["devices"];
-cfg_.baud_rate = hardware_interface::stoi(info_.hardware_parameters["baud_rate"]);
-cfg_.timeout_ms = hardware_interface::stoi(info_.hardware_parameters["timeout_ms"]);
-cfg_.enc_counts_per_rev = hardware_interface::stoi(info_.hardware_parameters["enc_counts_per_rev"]);
+  // at() throws if a parameter is missing or misspelt in the xacro
+  try {
+    const auto & p = info_.hardware_parameters;
+    cfg_.device = p.at("device");
+    cfg_.baud_rate = std::stoi(p.at("baud_rate"));
+    cfg_.timeout_ms = std::stoi(p.at("timeout_ms"));
+    cfg_.loop_rate = std::stod(p.at("loop_rate"));
+    const int cpr = std::stoi(p.at("enc_counts_per_rev"));
 
-wheel_fr_.setup(cfg_.front_right_wheel_name, cfg_.enc_counts_per_rev);
-wheel_br_.setup(cfg_.back_right_wheel_name, cfg_.enc_counts_per_rev);
-wheel_bl_.setup(cfg_.back_left_wheel_name, cfg_.enc_counts_per_rev);
-wheel_fl_.setup(cfg_.front_left_wheel_name cfg_.enc_counts_per_rev);
+    wheels_[0].setup(p.at("front_right_wheel_name"), cpr);
+    wheels_[1].setup(p.at("back_right_wheel_name"), cpr);
+    wheels_[2].setup(p.at("back_left_wheel_name"), cpr);
+    wheels_[3].setup(p.at("front_left_wheel_name"), cpr);
+  } catch (const std::exception & e) {
+    RCLCPP_FATAL(get_logger(), "Bad or missing hardware parameter: %s", e.what());
+    return CallbackReturn::ERROR;
+  }
 
   for (const hardware_interface::ComponentInfo & joint : info_.joints)
   {
@@ -104,93 +107,104 @@ wheel_fl_.setup(cfg_.front_left_wheel_name cfg_.enc_counts_per_rev);
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
-hardware_interface::CallbackReturn DiffBotSystemHardware::on_configure(
-  const rclcpp_lifecycle::State & /*previous_state*/)
+hardware_interface::CallbackReturn SlambotSystem::on_configure(const rclcpp_lifecycle::State &)
 {
-  RCLCPP_INFO(rclcpp::get_logger("DiffDriveArduinoHardware"), "Configuring ...please wait...");
-  if (comms_.connected())
-  {
+  try {
+    if (comms_.connected()) {
+      comms_.disconnect();
+    }
+    comms_.connect(cfg_.device, cfg_.baud_rate, cfg_.timeout_ms);
+  } catch (const std::exception & e) {
+    RCLCPP_FATAL(get_logger(), "Cannot open %s: %s", cfg_.device.c_str(), e.what());
+    return CallbackReturn::ERROR;
+  }
+
+  if (!comms_.reset_encoders()) {
+    RCLCPP_WARN(get_logger(), "No reply from the STM32 to 'r'");
+  }
+  for (auto & wheel : wheels_) {
+    wheel.enc = 0;
+    wheel.pos = 0.0;
+    set_state(wheel.name + "/" + hardware_interface::HW_IF_POSITION, 0.0);
+    set_state(wheel.name + "/" + hardware_interface::HW_IF_VELOCITY, 0.0);
+  }
+  return CallbackReturn::SUCCESS;
+}
+
+hardware_interface::CallbackReturn SlambotSystem::on_cleanup(const rclcpp_lifecycle::State &)
+{
+  if (comms_.connected()) {
     comms_.disconnect();
   }
-  comms_.connect(cfg_.device, cfg_.baud_rate, cfg_.timeout_ms);
-  RCLCPP_INFO(rclcpp::get_logger("DiffDriveArduinoHardware"), "Successfully configured!");
-
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
-hardware_interface::CallbackReturn DiffBotSystemHardware::on_activate(
+hardware_interface::CallbackReturn SlambotSystem::on_activate(
   const rclcpp_lifecycle::State & /*previous_state*/)
 {
-  RCLCPP_INFO(get_logger(), "Activating ...please wait...");
-  comms_.connect(cfg_.devices, cfg_.baud_rate, cfg_.timeout_ms);
-  RCLCPP_INFO(get_logger(), "Successfully activated!");
+  if (!comms_.connected()) {
+    return hardware_interface::CallbackReturn::ERROR;
+  }
+  for (const auto & wheel : wheels_) {
+    set_command(wheel.name + "/" + hardware_interface::HW_IF_VELOCITY, 0.0);
+  }
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
-hardware_interface::CallbackReturn DiffBotSystemHardware::on_deactivate(
+hardware_interface::CallbackReturn SlambotSystem::on_deactivate(
   const rclcpp_lifecycle::State & /*previous_state*/)
 {
-  RCLCPP_INFO(get_logger(), "Deactivating ...please wait...");
-  comms_.disconnect();
-  RCLCPP_INFO(get_logger(), "Successfully deactivated!");
+  if (comms_.connected()) {
+    comms_.set_motor_values(0, 0, 0, 0);
+  }
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
-hardware_interface::return_type DiffBotSystemHardware::read(
+hardware_interface::return_type SlambotSystem::read(
   const rclcpp::Time & /*time*/, const rclcpp::Duration & period)
 {
-  comms_.read_encoder_values(wheel_fr_.enc, wheel_br_.enc, wheel_bl_.enc, wheel_fl_.enc);
-
-  double delta_seconds = period.seconds();
-
-  double pos_prev = wheel_fr_.pos;
-  wheel_fr_.pos = wheel_fr_.calc_enc_angle();
-  wheel_fr_.vel = (wheel_fr_.pos - pos_prev) / delta_seconds;
-
-  set_state(wheel_fr_.name + "/" + hardware_interface::HW_IF_POSITION, wheel_fr_.pos);
-  set_state(wheel_fr_.name + "/" + hardware_interface::HW_IF_VELOCITY, wheel_fr_.vel);
-
-  pos_prev = wheel_br_.pos;
-  wheel_br_.pos = wheel_br_.calc_enc_angle();
-  wheel_br_.vel = (wheel_br_.pos - pos_prev) / delta_seconds;
-
-  set_state(wheel_br_.name + "/" + hardware_interface::HW_IF_POSITION, wheel_br_.pos);
-  set_state(wheel_br_.name + "/" + hardware_interface::HW_IF_VELOCITY, wheel_br_.vel);
-
-  pos_prev = wheel_bl_.pos;
-  wheel_bl_.pos = wheel_bl_.calc_enc_angle();
-  wheel_bl_.vel = (wheel_bl_.pos - pos_prev) / delta_seconds;
-
-  set_state(wheel_bl_.name + "/" + hardware_interface::HW_IF_POSITION, wheel_bl_.pos);
-  set_state(wheel_bl_.name + "/" + hardware_interface::HW_IF_VELOCITY, wheel_bl_.vel);
-
-  pos_prev = wheel_fl_.pos;
-  wheel_fl_.pos = wheel_fl_.calc_enc_angle();
-  wheel_fl_.vel = (wheel_fl_.pos - pos_prev) / delta_seconds;
-
-  set_state(wheel_fl_.name + "/" + hardware_interface::HW_IF_POSITION, wheel_fl_.pos);
-  set_state(wheel_fl_.name + "/" + hardware_interface::HW_IF_VELOCITY, wheel_fl_.vel);
+  if (!comms_.connected()) {
+    return return_type::ERROR;
+  }
+  std::array<int, 4> counts{};
+  if (!comms_.read_encoder_values(counts)) {
+    RCLCPP_WARN(get_logger(), "No valid encoder reply from the STM32");
+    return return_type::OK;
+  }
+  const double dt = period.seconds();
+  for (std::size_t i = 0; i < wheels_.size(); ++i) {
+    Wheel & wheel = wheels_[i];
+    const double previous = wheel.pos;
+    wheel.enc = counts[i];
+    wheel.pos = wheel.calc_enc_angle();
+    const double vel = dt > 0.0 ? (wheel.pos - previous) / dt : 0.0;
+    set_state(wheel.name + "/" + hardware_interface::HW_IF_POSITION, wheel.pos);
+    set_state(wheel.name + "/" + hardware_interface::HW_IF_VELOCITY, vel);
+  }
   return hardware_interface::return_type::OK;
 }
 
-hardware_interface::return_type ros2_control_demo_example_2::DiffBotSystemHardware::write(
+hardware_interface::return_type slambot_serial::SlambotSystem::write(
   const rclcpp::Time & /*time*/, const rclcpp::Duration & /*period*/)
 {
-  wheel_fr_.cmd = get_command(wheel_fr_.name + "/" + hardware_interface::HW_IF_VELOCITY);
-  wheel_br_.cmd = get_command(wheel_br_.name + "/" + hardware_interface::HW_IF_VELOCITY);
-  wheel_bl_.cmd = get_command(wheel_bl_.name + "/" + hardware_interface::HW_IF_VELOCITY);
-  wheel_fl_.cmd = get_command(wheel_fl_.name + "/" + hardware_interface::HW_IF_VELOCITY);
+if (!comms_.connected()) {
+    return hardware_interface::return_type::ERROR;
+  }
 
-  int motor_fr_counts_per_loop = wheel_fr_.cmd/ wheel_fr_.radius /cfg_.loop_rate;
-  int motor_br_counts_per_loop = wheel_br_.cmd/ wheel_br_.radius /cfg_.loop_rate;
-  int motor_bl_counts_per_loop = wheel_bl_.cmd/ wheel_bl_.radius /cfg_.loop_rate;
-  int motor_fl_counts_per_loop = wheel_fl_.cmd/ wheel_fl_.radius /cfg_.loop_rate;
-  comms_.set_motor_values(motor_fr_counts_per_loop, motor_br_counts_per_loop, motor_bl_counts_per_loop, motor_fl_counts_per_loop);
+  std::array<int, 4> target{};
+  for (std::size_t i = 0; i < wheels_.size(); ++i) {
+    const Wheel & wheel = wheels_[i];
+    // rad/s -> encoder counts per control loop
+    const double cmd = get_command(wheel.name + "/" + hardware_interface::HW_IF_VELOCITY);
+    target[i] = std::isfinite(cmd) ?
+      static_cast<int>(std::lround(cmd / wheel.rads_per_count / cfg_.loop_rate)) : 0;
+  }
+  comms_.set_motor_values(target[0], target[1], target[2], target[3]);
   return hardware_interface::return_type::OK;
 }
 
-}  // namespace ros2_control_demo_example_2
+}  // namespace slambot_serial
 
 #include "pluginlib/class_list_macros.hpp"
 PLUGINLIB_EXPORT_CLASS(
-  ros2_control_demo_example_2::DiffBotSystemHardware, hardware_interface::SystemInterface)
+  slambot_serial::SlambotSystem, hardware_interface::SystemInterface)
