@@ -12,42 +12,25 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef ROS2_CONTROL_DEMO_EXAMPLE_2__DIFFBOT_SYSTEM_HPP_
-#define ROS2_CONTROL_DEMO_EXAMPLE_2__DIFFBOT_SYSTEM_HPP_
+#ifndef SLAMBOT_SERIAL__SLAMBOT_SYSTEM_HPP_
+#define SLAMBOT_SERIAL__SLAMBOT_SYSTEM_HPP_
 
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "hardware_interface/handle.hpp"
-#include "hardware_interface/hardware_info.hpp"
 #include "hardware_interface/system_interface.hpp"
 #include "hardware_interface/types/hardware_interface_return_values.hpp"
-#include "rclcpp/clock.hpp"
 #include "rclcpp/duration.hpp"
-#include "rclcpp/macros.hpp"
 #include "rclcpp/time.hpp"
-#include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp"
 #include "rclcpp_lifecycle/state.hpp"
-#include "ros2_control_demo_example_2/stm32_comms.hpp"
-#include "ros2_control_demo_example_2/wheel.hpp"
+#include "slambot_serial/stm32_comms.hpp"
+#include "slambot_serial/wheel.hpp"
 
-namespace ros2_control_demo_example_2
+namespace slambot_serial
 {
 class DiffBotSystemHardware : public hardware_interface::SystemInterface
 {
-struct Config {
-  std::string front_right_wheel_name = "";
-  std::string back_right_wheel_name = "";
-  std::string back_left_wheel_name = "";
-  std::string front_left_wheel_name = "";
-  float loop_rate =  0.0;
-  std::string devices = "";
-  int baud_rate = 0;
-  int timeout_ms = 0;
-  int enc_counts_per_rev = 0;
-
-}
 public:
   RCLCPP_SHARED_PTR_DEFINITIONS(DiffBotSystemHardware)
 
@@ -70,18 +53,19 @@ public:
     const rclcpp::Time & time, const rclcpp::Duration & period) override;
 
 private:
+  struct Config {
+  float loop_rate =  0.0;
+  std::string device = "";
+  int baud_rate = 0;
+  int timeout_ms = 0;
+  int enc_counts_per_rev = 0;
 
-Stm32Comms comms_;
-Config cfg_;
-
-Wheel wheel_fr_;
-Wheel wheel_br_;
-Wheel wheel_bl_;
-Wheel wheel_fl_;
-
-
+}
+  Stm32Comms comms_;
+  Config cfg_;
+  std::array<Wheel, 4> wheels_;  // FR, BR, BL, FL
 };
 
-}  // namespace ros2_control_demo_example_2
+}  // namespace slambot_serial
 
-#endif  // ROS2_CONTROL_DEMO_EXAMPLE_2__DIFFBOT_SYSTEM_HPP_
+#endif  // SLAMBOT_SERIAL__SLAMBOT_SYSTEM_HPP_
