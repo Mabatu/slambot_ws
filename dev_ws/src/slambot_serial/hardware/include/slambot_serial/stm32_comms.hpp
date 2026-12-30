@@ -84,7 +84,7 @@ public:
     std::string response = send_msg("\r");
   }
 
-  void read_encoder_values(int &val_1, int &val_2)
+  void read_encoder_values(int &val_1, int &val_2, int &val_3, int &val_4)
   {
     std::string response = send_msg("e\r");
 
@@ -92,9 +92,13 @@ public:
     size_t del_pos = response.find(delimiter);
     std::string token_1 = response.substr(0, del_pos);
     std::string token_2 = response.substr(del_pos + delimiter.length());
+    std::string token_3 = response.substr(0, del_pos);
+    std::string token_4 = response.substr(del_pos + delimiter.length());
 
     val_1 = std::atoi(token_1.c_str());
     val_2 = std::atoi(token_2.c_str());
+    val_3 = std::atoi(token_3.c_str());
+    val_4 = std::atoi(token_4.c_str());
   }
   void set_motor_values(int val_1, int val_2)
   {
