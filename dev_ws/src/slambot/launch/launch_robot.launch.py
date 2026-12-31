@@ -26,7 +26,13 @@ def generate_launch_description():
                 )]), launch_arguments={'use_sim_time': 'false', 'use_ros2_control': 'true'}.items()
     )
     
-
+    controller_manager = Node(
+    package='controller_manager',
+    executable='ros2_control_node',
+    parameters=[os.path.join(get_package_share_directory(package_name),
+                             'config', 'my_controllers.yaml')],
+    output='screen',
+    )
 
     diff_drive_spawner = Node(
         package="controller_manager",
@@ -43,24 +49,10 @@ def generate_launch_description():
         executable="spawner",
         arguments=["joint_broad"],
     )
-
-    twist_mux_config = os.path.join(get_package_share_directory(package_name),
-        'config', 'twist_mux.yaml')
-    
-    twist_mux = Node(
-        package='twist_mux',
-        executable='twist_mux',
-        output='screen',
-        remappings={('/cmd_vel_out', '/cmd_vel')},
-        parameters=[
-            {'use_sim_time': False},
-            twist_mux_config])
-
-
     # Launch them all!
     return LaunchDescription([
-        rsp,
-        diff_drive_spawner,
-        joint_broad_spawner,
-        twist_mux,
+    rsp,
+    controller_manager,
+    diff_drive_spawner,
+    joint_broad_spawner,
     ])

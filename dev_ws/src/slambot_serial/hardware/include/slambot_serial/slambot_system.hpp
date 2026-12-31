@@ -15,9 +15,8 @@
 #ifndef SLAMBOT_SERIAL__SLAMBOT_SYSTEM_HPP_
 #define SLAMBOT_SERIAL__SLAMBOT_SYSTEM_HPP_
 
-#include <memory>
+#include <array>
 #include <string>
-#include <vector>
 
 #include "hardware_interface/system_interface.hpp"
 #include "hardware_interface/types/hardware_interface_return_values.hpp"
@@ -29,15 +28,18 @@
 
 namespace slambot_serial
 {
-class DiffBotSystemHardware : public hardware_interface::SystemInterface
+class SlambotSystem : public hardware_interface::SystemInterface
 {
 public:
-  RCLCPP_SHARED_PTR_DEFINITIONS(DiffBotSystemHardware)
+  RCLCPP_SHARED_PTR_DEFINITIONS(SlambotSystem)
 
   hardware_interface::CallbackReturn on_init(
     const hardware_interface::HardwareComponentInterfaceParams & params) override;
 
   hardware_interface::CallbackReturn on_configure(
+    const rclcpp_lifecycle::State & previous_state) override;
+  
+  hardware_interface::CallbackReturn on_cleanup(
     const rclcpp_lifecycle::State & previous_state) override;
 
   hardware_interface::CallbackReturn on_activate(
@@ -60,7 +62,7 @@ private:
   int timeout_ms = 0;
   int enc_counts_per_rev = 0;
 
-}
+};
   Stm32Comms comms_;
   Config cfg_;
   std::array<Wheel, 4> wheels_;  // FR, BR, BL, FL
