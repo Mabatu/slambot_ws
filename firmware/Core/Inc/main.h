@@ -59,12 +59,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define SRCLK_Pin GPIO_PIN_12
+#define SRCLK_GPIO_Port GPIOB
+#define RCLK_Pin GPIO_PIN_13
+#define RCLK_GPIO_Port GPIOB
 #define SERIAL_OUT_Pin GPIO_PIN_10
 #define SERIAL_OUT_GPIO_Port GPIOA
-#define SRCLK_Pin GPIO_PIN_11
-#define SRCLK_GPIO_Port GPIOA
-#define RCLK_Pin GPIO_PIN_12
-#define RCLK_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 
