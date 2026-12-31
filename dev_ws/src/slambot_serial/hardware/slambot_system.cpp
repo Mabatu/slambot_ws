@@ -29,7 +29,8 @@
 
 namespace slambot_serial
 {
-hardware_interface::CallbackReturn SlambotSystem::on_init(
+
+  hardware_interface::CallbackReturn SlambotSystem::on_init(
   const hardware_interface::HardwareComponentInterfaceParams & params)
 {
   if (
@@ -54,7 +55,7 @@ hardware_interface::CallbackReturn SlambotSystem::on_init(
     wheels_[3].setup(p.at("front_left_wheel_name"), cpr);
   } catch (const std::exception & e) {
     RCLCPP_FATAL(get_logger(), "Bad or missing hardware parameter: %s", e.what());
-    return CallbackReturn::ERROR;
+    return hardware_interface::CallbackReturn::ERROR;
   }
 
   for (const hardware_interface::ComponentInfo & joint : info_.joints)
@@ -116,7 +117,7 @@ hardware_interface::CallbackReturn SlambotSystem::on_configure(const rclcpp_life
     comms_.connect(cfg_.device, cfg_.baud_rate, cfg_.timeout_ms);
   } catch (const std::exception & e) {
     RCLCPP_FATAL(get_logger(), "Cannot open %s: %s", cfg_.device.c_str(), e.what());
-    return CallbackReturn::ERROR;
+    return hardware_interface::CallbackReturn::ERROR;
   }
 
   if (!comms_.reset_encoders()) {
@@ -128,7 +129,7 @@ hardware_interface::CallbackReturn SlambotSystem::on_configure(const rclcpp_life
     set_state(wheel.name + "/" + hardware_interface::HW_IF_POSITION, 0.0);
     set_state(wheel.name + "/" + hardware_interface::HW_IF_VELOCITY, 0.0);
   }
-  return CallbackReturn::SUCCESS;
+  return hardware_interface::CallbackReturn::SUCCESS;
 }
 
 hardware_interface::CallbackReturn SlambotSystem::on_cleanup(const rclcpp_lifecycle::State &)
@@ -164,12 +165,12 @@ hardware_interface::return_type SlambotSystem::read(
   const rclcpp::Time & /*time*/, const rclcpp::Duration & period)
 {
   if (!comms_.connected()) {
-    return return_type::ERROR;
+    return hardware_interface::return_type::ERROR;
   }
   std::array<int, 4> counts{};
   if (!comms_.read_encoder_values(counts)) {
     RCLCPP_WARN(get_logger(), "No valid encoder reply from the STM32");
-    return return_type::OK;
+    return hardware_interface::return_type::OK;
   }
   const double dt = period.seconds();
   for (std::size_t i = 0; i < wheels_.size(); ++i) {
