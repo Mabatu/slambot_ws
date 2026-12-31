@@ -21,6 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <string.h>
 #include "encoders.h"
 #include "mpu6050.h"
 #include "motors.h"
@@ -79,6 +80,40 @@ static void MX_USART6_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+static uint8_t rx_byte;
+static char cmd[48];
+static volatile uint8_t cmd_ready;
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+{
+  static char buf[48];
+  static uint8_t len;
+  if (huart->Instance != USART6) return;
+
+  if (rx_byte == '\r') {
+    if (!cmd_ready) { memcpy(cmd, buf, len); cmd[len] = '\0'; cmd_ready = 1; }
+    len = 0;
+  } else if (len < sizeof(buf) - 1) {
+    buf[len++] = rx_byte;
+  }
+  HAL_UART_Receive_IT(huart, &rx_byte, 1);   /* listen for the next byte */
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+  if (huart->Instance == USART6) HAL_UART_Receive_IT(huart, &rx_byte, 1);
+}
+/* needs <string.h> */
+static void uart_send(const char *s)
+{
+  HAL_UART_Transmit(&huart6, (uint8_t *)s, strlen(s), 100);
+}
+
+void handle_command(const char *c)
+{
+  if (c[0] == 'e')                     uart_send("0 0 0 0\r\n");
+  else if (c[0] == 'r' || c[0] == 'm') uart_send("OK\r\n");
+}
 /* USER CODE END 0 */
 
 /**
@@ -123,10 +158,15 @@ int main(void)
   HAL_TIM_Encoder_Start(&htim2, TIM_CHANNEL_ALL);
   HAL_TIM_Encoder_Start(&htim3, TIM_CHANNEL_ALL);
   HAL_TIM_Encoder_Start(&htim4, TIM_CHANNEL_ALL);
+
+  //motor pwm
   HAL_TIM_PWM_Start(&htim5, TIM_CHANNEL_1);
   HAL_TIM_PWM_Start(&htim5, TIM_CHANNEL_2);
   HAL_TIM_PWM_Start(&htim5, TIM_CHANNEL_3);
   HAL_TIM_PWM_Start(&htim5, TIM_CHANNEL_4);
+
+  //UART
+  HAL_UART_Receive_IT(&huart6, &rx_byte, 1);
   resetMotors();
   MPU_Init();
   /* USER CODE END 2 */
@@ -135,90 +175,10 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  TIM1->CNT = 0;
-	  TIM2->CNT = 0;
-	  TIM3->CNT = 0;
-	  TIM4->CNT = 0;
-
-	  setMotors(0.4f, 0.4f, 0.4f, 0.4f);
-	  uint32_t start = HAL_GetTick();
-
-	  while (HAL_GetTick() - start < 2000) {
-	  	rightForwardCounts = getRightForwardCounts();
-	  	rightBackCounts = getRightBackCounts();
-	  	leftBackCounts = getLeftBackCounts();
-	  	leftForwardCounts = getLeftForwardCounts();
-	  }
-	  HAL_Delay(500);
-	  setMotors(-0.4f, -0.4f, -0.4f, -0.4f);
-	  start = HAL_GetTick();
-
-	  while (HAL_GetTick() - start < 2000) {
-		rightForwardCounts = getRightForwardCounts();
-		rightBackCounts = getRightBackCounts();
-		leftBackCounts = getLeftBackCounts();
-		leftForwardCounts = getLeftForwardCounts();
-	  }
-	  HAL_Delay(500);
-
-	  resetMotors();
-/*	  resetEncoders();
-	  rightForwardCounts = getRightForwardCounts();
-	  rightBackCounts = getRightBackCounts();
-	  leftBackCounts = getLeftBackCounts();
-	  leftForwardCounts = getLeftForwardCounts();
-
-	  MPU_Accel_Read(&accelLive);
-	  MPU_Gyro_Read(&gyroLive);
-
-
-	  float speed = 0.0;
-
-	  for(int i = 0; i < 9; i++){
-		  setMotors(speed, 0, 0, 0);
-		  speed += 0.1;
-		  HAL_Delay(100);
-	  }
-	  for(int i = 18; i >= 0; i--){
-		  setMotors(speed, 0, 0, 0);
-		  speed -= 0.1;
-		  HAL_Delay(100);
-	  }
-
-	  speed = 0.0;
-	  for(int i = 0; i < 9; i++){
-		  setMotors(0, speed, 0, 0);
-		  speed += 0.1;
-		  HAL_Delay(100);
-	  }
-	  for(int i = 18; i >= 0; i--){
-		  setMotors(0, speed, 0, 0);
-		  speed -= 0.1;
-		  HAL_Delay(100);
-	  }
-
-	  speed = 0.0;
-	  for(int i = 0; i < 9; i++){
-		  setMotors(0, 0, speed, 0);
-		  speed += 0.1;
-		  HAL_Delay(100);
-	  }
-	  for(int i = 18; i >= 0; i--){
-		  setMotors(0, 0, speed, 0);
-		  speed -= 0.1;
-		  HAL_Delay(100);
-	  }
-	  speed = 0.0;
-	  for(int i = 0; i < 9; i++){
-		  setMotors(0, 0, 0, speed);
-		  speed += 0.1;
-		  HAL_Delay(100);
-	  }
-	  for(int i = 18; i >= 0; i--){
-		  setMotors(0, 0, 0, speed);
-		  speed -= 0.1;
-		  HAL_Delay(100);
-	  }*/
+	  if (cmd_ready) {
+	        handle_command(cmd);
+	        cmd_ready = 0;
+	      }
 
     /* USER CODE END WHILE */
 
