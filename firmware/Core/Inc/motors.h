@@ -6,7 +6,7 @@
 #define INC_MOTORS_H_
 #include "main.h"
 
-#define PWM_MAX 0.8f
+#define PWM_MAX 0.95f
 #define MAX_TIMER_COUNTS 3199
 
 #define DIR_STOP    0x0
