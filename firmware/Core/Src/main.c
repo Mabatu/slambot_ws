@@ -25,6 +25,7 @@
 #include "encoders.h"
 #include "mpu6050.h"
 #include "motors.h"
+#include "comms.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -43,7 +44,6 @@
 
 /* Private variables ---------------------------------------------------------*/
 I2C_HandleTypeDef hi2c1;
-
 TIM_HandleTypeDef htim1;
 TIM_HandleTypeDef htim2;
 TIM_HandleTypeDef htim3;
@@ -53,10 +53,6 @@ TIM_HandleTypeDef htim5;
 UART_HandleTypeDef huart6;
 
 /* USER CODE BEGIN PV */
-int16_t rightForwardCounts = 0;
-int16_t rightBackCounts = 0;
-int16_t leftBackCounts = 0;
-int16_t leftForwardCounts = 0;
 //int16_t lefttForwardCounts = 0;
 
 MPU_ACCEL_t accelLive;
@@ -80,40 +76,7 @@ static void MX_USART6_UART_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-static uint8_t rx_byte;
-static char cmd[48];
-static volatile uint8_t cmd_ready;
 
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
-{
-  static char buf[48];
-  static uint8_t len;
-  if (huart->Instance != USART6) return;
-
-  if (rx_byte == '\r') {
-    if (!cmd_ready) { memcpy(cmd, buf, len); cmd[len] = '\0'; cmd_ready = 1; }
-    len = 0;
-  } else if (len < sizeof(buf) - 1) {
-    buf[len++] = rx_byte;
-  }
-  HAL_UART_Receive_IT(huart, &rx_byte, 1);   /* listen for the next byte */
-}
-
-void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
-{
-  if (huart->Instance == USART6) HAL_UART_Receive_IT(huart, &rx_byte, 1);
-}
-/* needs <string.h> */
-static void uart_send(const char *s)
-{
-  HAL_UART_Transmit(&huart6, (uint8_t *)s, strlen(s), 100);
-}
-
-void handle_command(const char *c)
-{
-  if (c[0] == 'e')                     uart_send("0 0 0 0\r\n");
-  else if (c[0] == 'r' || c[0] == 'm') uart_send("OK\r\n");
-}
 /* USER CODE END 0 */
 
 /**
@@ -166,7 +129,7 @@ int main(void)
   HAL_TIM_PWM_Start(&htim5, TIM_CHANNEL_4);
 
   //UART
-  HAL_UART_Receive_IT(&huart6, &rx_byte, 1);
+  comms_init();
   resetMotors();
   MPU_Init();
   /* USER CODE END 2 */
@@ -175,11 +138,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  if (cmd_ready) {
-	        handle_command(cmd);
-	        cmd_ready = 0;
-	      }
-
+	  comms_update();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
